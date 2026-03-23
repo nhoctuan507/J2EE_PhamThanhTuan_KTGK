@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(~{::title})}">
+    <title>Danh sách Học phần</title>
+</head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+    
+    <div th:replace="~{fragments :: navbar}"></div>
+
+    <div class="container my-5 flex-grow-1">
+        <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+            <h2 class="fw-bold text-primary">
+                <i class="bi bi-journal-bookmark-fill me-2"></i>Danh sách học phần
+            </h2>
+            <div th:if="${keyword}">
+                <span class="badge bg-secondary p-2 fs-6">Kết quả tìm kiếm cho: '<span th:text="${keyword}"></span>'</span>
+                <a th:href="@{/courses}" class="btn btn-sm btn-outline-danger ms-2"><i class="bi bi-x-circle"></i> Xóa tìm kiếm</a>
+            </div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(courses)}" class="alert shadow-sm border-0 rounded-4 p-4 text-center mt-4" style="background-color: #fff1f2; text-align: center;">
+            <i class="bi bi-exclamation-triangle-fill fs-1 mb-3 d-block" style="color: #f43f5e;"></i>
+            <h4 class="fw-bold" style="color: #9f1239;">Không tìm thấy học phần nào!</h4>
+            <p class="text-muted mb-0 fs-6">Hãy thử tìm kiếm với từ khóa khác hoặc quay lại danh sách tất cả.</p>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-5 mt-2">
+            <div class="col" th:each="course : ${courses}">
+                <div class="card h-100 course-card">
+                    <div class="position-relative">
+                        <img th:if="${course.image != null and !course.image.isEmpty()}" th:src="${course.image}" class="card-img-top w-100" alt="Course Image" style="height: 220px; object-fit: cover;">
+                        <img th:unless="${course.image != null and !course.image.isEmpty()}" src="https://via.placeholder.com/400x200?text=Course+Image" class="card-img-top w-100" alt="Default Image" style="height: 220px; object-fit: cover;">
+                    </div>
+                    
+                    <div class="card-body p-4 d-flex flex-column bg-white">
+                        <span class="badge badge-gradient px-3 py-2 rounded-pill mb-3 align-self-start shadow-sm" th:text="${course.category != null ? course.category.name : 'Khác'}">Tên danh mục</span>
+                        <h4 class="card-title fw-bold text-dark mb-4 lh-base" th:text="${course.name}" style="font-family: 'Poppins', sans-serif;">Tên khóa học</h4>
+                        
+                        <div class="mt-auto border-top pt-3">
+                            <p class="card-text mb-2 text-secondary fw-medium d-flex align-items-center">
+                                <i class="bi bi-person-video2 text-primary fs-5 me-2"></i> GV: <span class="text-dark ms-2" th:text="${course.lecturer}">Tên giảng viên</span>
+                            </p>
+                            <p class="card-text mb-4 text-secondary fw-medium d-flex align-items-center">
+                                <i class="bi bi-mortarboard-fill text-warning fs-5 me-2"></i> Tín chỉ: <span class="text-dark ms-2" th:text="${course.credits}">3</span>
+                            </p>
+                            
+                            <a th:href="@{/course/{id}(id=${course.id})}" class="btn btn-custom-gradient w-100 d-flex justify-content-center align-items-center rounded-pill py-2">
+                                <i class="bi bi-arrow-right-circle-fill me-2 fs-5"></i> Xem chi tiết
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <nav aria-label="Page navigation" class="mt-5" th:if="${totalPages > 1}">
+            <ul class="pagination justify-content-center">
+                <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                    <a class="page-link px-3" th:href="@{/courses(page=${currentPage - 1}, keyword=${keyword})}"><i class="bi bi-chevron-left"></i> Trước</a>
+                </li>
+                
+                <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                    th:classappend="${currentPage == i} ? 'active'">
+                    <a class="page-link fw-semibold" th:href="@{/courses(page=${i}, keyword=${keyword})}" th:text="${i + 1}">1</a>
+                </li>
+                
+                <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
+                    <a class="page-link px-3" th:href="@{/courses(page=${currentPage + 1}, keyword=${keyword})}">Sau <i class="bi bi-chevron-right"></i></a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+
+    <div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(~{::title})}">
+    <title>Chi tiết Học phần</title>
+</head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+    
+    <div th:replace="~{fragments :: navbar}"></div>
+
+    <div class="container my-5 flex-grow-1">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <nav aria-label="breadcrumb" class="mb-4">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/courses}" class="text-decoration-none">Danh sách học phần</a></li>
+                        <li class="breadcrumb-item active" aria-current="page" th:text="${course.name}">Tên học phần</li>
+                    </ol>
+                </nav>
+
+                <div th:if="${param.alreadyEnrolled}" class="alert alert-warning alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i> Bạn đã đăng ký học phần này rồi!
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+
+                <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+                    <div class="row g-0">
+                        <div class="col-md-5">
+                            <img th:if="${not #strings.isEmpty(course.image)}" th:src="${course.image}" class="img-fluid h-100 object-fit-cover w-100" alt="Course Image" style="min-height: 300px;" />
+                            <img th:if="${#strings.isEmpty(course.image)}" src="https://via.placeholder.com/600x400?text=Course+Image" class="img-fluid h-100 object-fit-cover w-100" alt="Course Image" style="min-height: 300px;" />
+                        </div>
+                        <div class="col-md-7">
+                            <div class="card-body p-4 p-lg-5 d-flex flex-column h-100">
+                                
+                                <span th:if="${course.category != null}" class="badge bg-primary px-3 py-2 mb-3 align-self-start" th:text="${course.category.name}"></span>
+                                <span th:unless="${course.category != null}" class="badge bg-primary px-3 py-2 mb-3 align-self-start">Khác</span>
+                                
+                                <h2 class="card-title fw-bold text-dark mb-4" th:text="${course.name}">Tên khóa học</h2>
+                                
+                                <div class="mb-4 text-muted">
+                                    <p class="fs-5 mb-2"><i class="bi bi-person-badge-fill text-primary me-2"></i> Giảng viên: <span class="fw-bold text-dark" th:text="${course.lecturer}">Tên giảng viên</span></p>
+                                    <p class="fs-5 mb-0"><i class="bi bi-award-fill text-warning me-2"></i> Số tín chỉ: <span class="fw-bold text-dark" th:text="${course.credits}">3</span></p>
+                                </div>
+                                
+                                <hr class="my-4">
+                                
+                                <div class="mt-auto">
+                                    <div sec:authorize="hasRole('STUDENT')">
+                                        <div th:if="${isEnrolled}" class="alert alert-success d-inline-block px-4 py-2 border-0 shadow-sm rounded-pill mb-0">
+                                            <i class="bi bi-check-circle-fill me-1"></i> Bạn đã đăng ký học phần này
+                                        </div>
+                                        <form th:unless="${isEnrolled}" th:action="@{/enroll/{id}(id=${course.id})}" method="post" class="d-inline-block">
+                                            <button type="submit" class="btn btn-success btn-lg px-5 fw-bold rounded-pill shadow-sm" onclick="return confirm('Xác nhận đăng ký môn học này?');">
+                                                <i class="bi bi-pencil-square me-2"></i> Đăng ký ngay
+                                            </button>
+                                        </form>
+                                    </div>
+
+                                    <div sec:authorize="!isAuthenticated()">
+                                        <div class="alert alert-info border-0 shadow-sm rounded-3">
+                                            <i class="bi bi-info-circle-fill me-2"></i> Vui lòng <a th:href="@{/login}" class="alert-link fw-bold">đăng nhập</a> với tư cách sinh viên để đăng ký học phần.
+                                        </div>
+                                    </div>
+                                    
+                                    <div sec:authorize="hasRole('ADMIN')">
+                                         <div class="alert alert-secondary border-0 shadow-sm rounded-3">
+                                            <i class="bi bi-shield-lock-fill me-2"></i> Quyền ADMIN không thể tham gia học phần.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

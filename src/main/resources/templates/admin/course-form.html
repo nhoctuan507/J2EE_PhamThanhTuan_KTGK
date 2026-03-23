@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(~{::title})}">
+    <title>Form Học phần</title>
+</head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+    
+    <div th:replace="~{fragments :: navbar}"></div>
+
+    <div class="container my-5 flex-grow-1 d-flex justify-content-center">
+        <div class="card shadow-lg border-0 rounded-4 w-100" style="max-width: 800px;">
+            <div class="card-header bg-white border-bottom-0 pt-4 pb-0 text-center">
+                <h3 class="fw-bold text-primary" th:text="${course.id == null ? 'Thêm Học Phần Mới' : 'Cập Nhật Học Phần'}">Thêm/Sửa Học Phần</h3>
+            </div>
+            
+            <div class="card-body p-4 p-md-5">
+                <form th:action="@{/admin/courses/save}" th:object="${course}" method="post" enctype="multipart/form-data" id="courseForm">
+                    <input type="hidden" th:field="*{id}" />
+
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <label class="form-label fw-semibold">Tên học phần <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" th:field="*{name}" required placeholder="Nhập tên môn học..." />
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Số tín chỉ</label>
+                            <input type="number" class="form-control" th:field="*{credits}" min="1" max="10" placeholder="Số tín chỉ..." />
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Giảng viên</label>
+                            <input type="text" class="form-control" th:field="*{lecturer}" placeholder="Tên giảng viên..." />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Danh mục (Category)</label>
+                            <select class="form-select" th:field="*{category}">
+                                <option value="">-- Chọn danh mục --</option>
+                                <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"></option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Gắn URL Hoặc <span class="text-primary">Ctrl+V Paste Ảnh trực tiếp</span></label>
+                            
+                            <!-- Input cho URL -->
+                            <input type="text" class="form-control mb-2" th:field="*{image}" id="imageUrlInput" placeholder="Nhập link (https://...) hoặc bấm Ctrl+V để dán ảnh..." />
+                            
+                            <!-- Bắt file upload nội bộ -->
+                            <input type="file" class="form-control d-none" id="imageFile" name="imageFile" accept="image/*" />
+                            
+                            <div class="mt-2 text-center border rounded-3 p-2 bg-light" id="imagePreviewContainer" style="min-height: 100px; display: flex; align-items: center; justify-content: center;">
+                                <img th:if="*{image != null}" th:src="*{image}" id="imagePreview" style="max-height: 120px; object-fit: contain; border-radius: 6px;" class="img-fluid" />
+                                <img th:unless="*{image != null}" id="imagePreview" style="max-height: 120px; object-fit: contain; border-radius: 6px;" class="img-fluid d-none" />
+                                <span th:unless="*{image != null}" id="imagePlaceholderText" class="text-muted small"><i class="bi bi-image text-secondary mb-1 d-block fs-3"></i> Xem trước hình ảnh</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 d-flex justify-content-end gap-2">
+                        <a th:href="@{/admin/courses}" class="btn btn-secondary fw-bold px-4">
+                            <i class="bi bi-x-circle me-1"></i> Hủy bớt
+                        </a>
+                        <button type="submit" class="btn btn-primary fw-bold px-4 shadow-sm">
+                            <i class="bi bi-save me-1"></i> Lưu lại
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments :: footer}"></div>
+    
+    <script>
+        document.addEventListener('paste', function(e) {
+            if (e.clipboardData && e.clipboardData.files.length > 0) {
+                var fileInfo = e.clipboardData.files[0];
+                if (fileInfo.type.startsWith('image/')) {
+                    var fileInput = document.getElementById('imageFile');
+                    
+                    // Gắn file từ Clipboard vào thẻ input file bị ẩn
+                    const dataTransfer = new DataTransfer();
+                    dataTransfer.items.add(fileInfo);
+                    fileInput.files = dataTransfer.files;
+
+                    // Hiển thị preview cho user nhìn
+                    var reader = new FileReader();
+                    reader.onload = function(e) {
+                        var preview = document.getElementById('imagePreview');
+                        preview.src = e.target.result;
+                        preview.classList.remove('d-none');
+                        
+                        var placeholder = document.getElementById('imagePlaceholderText');
+                        if (placeholder) placeholder.style.display = 'none';
+                        
+                        // Xóa báo URL bằng tay để Server nhận diện 
+                        document.getElementById('imageUrlInput').value = ''; 
+                    };
+                    reader.readAsDataURL(fileInfo);
+                }
+            }
+        });
+
+        // Bắt trường hợp người dùng xóa ảnh text thì xóa luôn ảnh preview
+        document.getElementById('imageUrlInput').addEventListener('input', function(e) {
+            var preview = document.getElementById('imagePreview');
+            var placeholder = document.getElementById('imagePlaceholderText');
+            
+            if(e.target.value.trim().length > 0) {
+                preview.src = e.target.value;
+                preview.classList.remove('d-none');
+                if (placeholder) placeholder.style.display = 'none';
+                document.getElementById('imageFile').value = ''; // hủy file gắn trong máy
+            } else {
+                preview.src = '';
+                preview.classList.add('d-none');
+                if (placeholder) placeholder.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

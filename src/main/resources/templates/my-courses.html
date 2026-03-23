@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(~{::title})}">
+    <title>Học phần của tôi</title>
+</head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+    
+    <div th:replace="~{fragments :: navbar}"></div>
+
+    <div class="container my-5 flex-grow-1">
+        <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+            <h2 class="fw-bold text-primary">
+                <i class="bi bi-journal-check me-2"></i>Khóa học của tôi
+            </h2>
+        </div>
+
+        <div th:if="${param.success}" class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i> Bạn đã đăng ký học phần thành công!
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <div th:if="${#lists.isEmpty(enrollments)}" class="alert alert-info text-center rounded-3 p-5 shadow-sm bg-white border-0">
+            <i class="bi bi-info-circle-fill fs-1 text-info mb-3 d-block"></i>
+            <h4>Bạn chưa đăng ký khóa học nào!</h4>
+            <p class="text-muted mb-4">Hãy truy cập danh sách để tìm khóa học phù hợp với bạn nhé.</p>
+            <a th:href="@{/courses}" class="btn btn-primary px-4 fw-semibold rounded-pill">
+                <i class="bi bi-search me-1"></i> Khám phá khóa học
+            </a>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            <div class="col" th:each="enrollment : ${enrollments}">
+                <div class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden course-card">
+                    <img th:if="${enrollment.course.image != null and !enrollment.course.image.isEmpty()}" th:src="${enrollment.course.image}" class="card-img-top" alt="Course Image" style="height: 180px; object-fit: cover;">
+                    <img th:unless="${enrollment.course.image != null and !enrollment.course.image.isEmpty()}" src="https://via.placeholder.com/400x180?text=Course+Image" class="card-img-top" alt="Default Image" style="height: 180px; object-fit: cover;">
+                    
+                    <div class="card-body p-4 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title fw-bold text-dark mb-0" th:text="${enrollment.course.name}">Tên khóa học</h5>
+                            <span class="badge bg-success rounded-pill px-3 py-2 ms-2"><i class="bi bi-check-lg"></i> Đã đăng ký</span>
+                        </div>
+                        
+                        <p class="text-muted small mb-3">Ngày đăng ký: <span th:text="${#temporals.format(enrollment.enrollDate, 'dd/MM/yyyy')}">01/01/2024</span></p>
+
+                        <div class="mt-auto">
+                            <p class="card-text mb-2 text-muted">
+                                <i class="bi bi-person-badge-fill text-primary me-2"></i> Giảng viên: <span class="fw-semibold text-dark" th:text="${enrollment.course.lecturer}">GV</span>
+                            </p>
+                            <p class="card-text mb-4 text-muted">
+                                <i class="bi bi-award-fill text-warning me-2"></i> Số tín chỉ: <span class="fw-semibold text-dark" th:text="${enrollment.course.credits}">3</span>
+                            </p>
+                            
+                            <a th:href="@{/course/{id}(id=${enrollment.course.id})}" class="btn btn-outline-primary w-100 rounded-3 fw-semibold">
+                                <i class="bi bi-info-circle me-1"></i> Chi tiết khóa học
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>
